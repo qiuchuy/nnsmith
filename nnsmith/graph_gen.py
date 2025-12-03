@@ -177,14 +177,16 @@ class BaseGen:
     def abstract_gen(self, max_node_size=10, max_gen_millisec=2000):
         z3.set_param("timeout", max_gen_millisec // 3)
 
-        assert max_node_size > 0, "max_node_size must be positive"
+        # Handle infinite max_node_size for unlimited node generation
+        if max_node_size != float('inf'):
+            assert max_node_size > 0, "max_node_size must be positive"
 
         init_time = time.time()
 
         # starts generation.
         while (
             time.time() - init_time < max_gen_millisec / 1000
-            and self.num_op() < max_node_size
+            and (max_node_size == float('inf') or self.num_op() < max_node_size)
         ):
             if self.extra_exit_check(max_node_size):
                 break
@@ -789,7 +791,15 @@ def model_gen(
     timeout_ms=10000,
     **kwargs,
 ):
-    assert max_nodes > 0, "max_nodes must >= 1"
+    # Handle string "None" from command line
+    if isinstance(max_nodes, str) and max_nodes.lower() == "none":
+        max_nodes = None
+
+    if max_nodes is not None:
+        assert max_nodes > 0, "max_nodes must >= 1"
+    else:
+        # Set a very large number for "unlimited" nodes
+        max_nodes = float('inf')
 
     symbolic_init = not method.endswith("-cinit")
     if method.startswith("symbolic"):

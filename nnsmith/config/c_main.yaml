@@ -17,6 +17,9 @@ mgen: # model gen.
   patch_requires: [] # files that with @patch_requires
   grad_check: false # C models don't support gradient checking
   c_program_path: ../../../generated/c_program.c
+  inline_rate: 0.3 # Percentage of operators to inline (0.0-1.0)
+  enable_variants: true # Enable multiple implementation variants for operators
+  with_non_inline: false # Also output a non-inlined version of each program
 
 # backend config
 backend:
